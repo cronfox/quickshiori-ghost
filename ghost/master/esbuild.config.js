@@ -14,5 +14,6 @@ await esbuild.build({
         "ukafmo.dll",
         "winrtmc.dll",
         "quickshiori"
-    ]
+    ],
+    inject: ["globalShim.js"]
 });

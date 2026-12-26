@@ -8,5 +8,6 @@ name,QuickShioriDemo
 type,ghost
 
 sakura.name,Blue
+kero.name,Neko
 
 shiori,quickshiori.dll

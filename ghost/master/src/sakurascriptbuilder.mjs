@@ -1076,16 +1076,6 @@ export class SakuraScriptBuilder {
   }
 }
 
-// 创建一个简易的快速访问函数
-export function sakuraScript() {
-  return new SakuraScriptBuilder();
-}
-
-// 为了向下兼容，也导出默认对象
-export default {
-  SakuraScriptBuilder,
-  sakuraScript
-};
 
 if (typeof module !== 'undefined' && typeof module.exports !== 'undefined') {
   // 在 CommonJS 环境下（Node.js）

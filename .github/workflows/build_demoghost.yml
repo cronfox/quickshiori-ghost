@@ -62,6 +62,7 @@ jobs:
         if: steps.check.outputs.skip == 'false'
         run: |
           cp ./ghost/master/descript.txt ./build/ghost/master/
+          cp ./install.txt ./build/
           cp -r ./shell/ ./build/
       - name: npm run build
         if: steps.check.outputs.skip == 'false'

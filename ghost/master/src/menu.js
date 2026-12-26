@@ -33,8 +33,17 @@ const menu = {
             },
             {
                 title: "读取FMO", type: "path", path: "/utils/fmo"
-            }
+            },
+            {
+                title: "重载SHIORI", type: "path", path:"/utils/reloadshiori"
+            },
+            {title: "测试嵌入事件", type: "event", event: "OnEmbedTestStart"}
         ]
+    },
+    "/utils/reloadshiori":{
+        title: "重载SHIORI",
+        type: "static",
+        content: new SakuraScriptBuilder().reloadGhost()
     },
     "/utils/fmo": {
         title: "FMO Reader",
@@ -56,6 +65,7 @@ const menu = {
 export function initMenu(app) {
     app.get("OnMenuOpen", (ctx) => {
         const path = ctx.req.reference[0] || "/"
+        const search = new URLSearchParams(ctx.req.reference[1] || "")
         const menuNode = menu[path]
         if (menuNode) {
             let body = new SakuraScriptBuilder().executeBangCommand("lock","balloonrepaint").setQuickSection(true).scope(0).text(menuNode.title).percentLine("200")
@@ -77,7 +87,7 @@ export function initMenu(app) {
             if (path != "/") {
                 body = body.choice("返回上一级", "OnMenuOpen", path.split("/").slice(0, -1).join("/") || "/").newLine()
             }
-            body = body.scriptChoice("关闭菜单", "\\e").newLine().timerRaise(15000, false, "OnMenuOpenTimeout")
+            body = body.scriptChoice("关闭菜单", "\\e").newLine().setChoiceTimeout(15000) //.timerRaise(15000, false, "OnMenuOpenTimeout")
             ctx.res.body = body.executeBangCommand("unlock","balloonrepaint").end().toString()
         }
     })

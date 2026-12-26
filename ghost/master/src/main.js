@@ -1,8 +1,10 @@
 import { KirariCore } from './kiraricore.js';
-import { sakuraScript,SakuraScriptBuilder } from "./sakurascriptbuilder.mjs";
+import { SakuraScriptBuilder } from "./sakurascriptbuilder.mjs";
 import * as std from 'qjs:std';
 import * as os from 'qjs:os';
 import * as quickshiori from "quickshiori"
+import 'url-search-params-polyfill';
+
 import { MediaSession } from "winrtmc.dll";
 import {loadShioriEcho} from "./shioriEcho.js";
 // import { initDivingFish } from "./diving-fish.js";
@@ -80,6 +82,9 @@ initFMOmw(app)
 import { initAnchor } from './anchor.js';
 initAnchor(app)
 
+import { initEmbedTest } from './embedtest.js';
+initEmbedTest(app)
+
 // 其他事件监听器
 app.get('OnBoot', (ctx) => {
     ctx.res.body = new SakuraScriptBuilder().scope(0).text("Hello, KirariCore!").end().toString();
@@ -90,17 +95,28 @@ app.get("OnSecondChange", (ctx) => {
     ctx.res.code = 204; // No Content
 })
 app.get("OnMouseClick", (ctx) => {
-  if(ctx.req.reference[5] == 0){
-    ctx.res.body = new SakuraScriptBuilder().raiseEvent("OnMenuOpen").toString()
-  }
+	let [x,y,_,scope,isC,key,method] = ctx.req.reference
+	if(key == 0 && scope == 0){
+		ctx.res.body = new SakuraScriptBuilder().raiseEvent("OnMenuOpen").end().toString()
+		return
+	}else if(scope == 1){
+		ctx.res.body = new SakuraScriptBuilder().scope(1).text(`Mouse Clicked at (${x}, ${y}) with button ${key} and method ${method} in scope ${scope}`).end().toString()
+	}
 })
 
-app.get("OnAboutView", (ctx) => {
-    let body = new SakuraScriptBuilder().setQuickSection(true).scope(0).text("这是一个使用 ").anchor("QuickShiori","OnURLAnchorClick","https://github.com/cronfox/quickshiori").text(" 的 Ghost 示例。").newLine()
-        .text(`QuickShiori版本:${quickshiori.process.versions.quickshiori}`).newLine()
-        .text(`QuickJS-NG版本:${quickshiori.process.versions["quickjs-ng"]}`).newLine()
-        .text(`使用Freeshell:`).anchor("https://himaoka.sakura.ne.jp/nanika_f3.htm","OnURLAnchorClick","https://himaoka.sakura.ne.jp/nanika_f3.htm").newLine()
-        .end();
+app.get("OnMusicPlayEx", (ctx) => {
+	const [title, artist,...addMetas] = ctx.req.reference
+	let metas = {}
+	addMetas.forEach(meta => {
+	let [key, value] = meta.split("\x01", 2)
+	metas[key] = value
+	})
+	let body = new SakuraScriptBuilder().scope(0).text(`Now Playing: ${title} by ${artist}`)
+	if(metas.artwork){
+		body = body.newLine().text("封面").newLine().balloonInlineImage(metas.artwork)
+	}
+	ctx.res.body = body.end().toString()
+	quickshiori.log("info",JSON.stringify({title,artist,metas}))
 })
 
 
